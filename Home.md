@@ -6,8 +6,7 @@ The toolkit is partitioned into 3 different modules, API, Parser, and Vertx. The
 
 ## Aggregator/Aggregation
 
-`
-/* Register the aggregator to capture events produced by the G1, Generational and Z collectors */
+`/* Register the aggregator to capture events produced by the G1, Generational and Z collectors */
 @Aggregates({EventSource.G1GC,EventSource.GENERATIONAL,EventSource.ZGC})
 public class HeapOccupancyAfterCollection extends Aggregator<HeapOccupancyAfterCollectionAggregation> {
 
