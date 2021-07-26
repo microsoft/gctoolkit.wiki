@@ -6,64 +6,64 @@ The toolkit is partitioned into 3 different modules, API, Parser, and Vertx. The
 
 ## Aggregator/Aggregation
 
-`/* Register the aggregator to capture events produced by the G1, Generational and Z collectors */
-@Aggregates({EventSource.G1GC,EventSource.GENERATIONAL,EventSource.ZGC})
-public class HeapOccupancyAfterCollection extends Aggregator<HeapOccupancyAfterCollectionAggregation> {
+`/* Register the aggregator to capture events produced by the G1, Generational and Z collectors */`
+`@Aggregates({EventSource.G1GC,EventSource.GENERATIONAL,EventSource.ZGC})`
+`public class HeapOccupancyAfterCollection extends Aggregator<HeapOccupancyAfterCollectionAggregation> {`
 
-    public HeapOccupancyAfterCollection(HeapOccupancyAfterCollectionAggregation results) {
-        super(results);
-        /* Pair specific event with the methods that will harvest data from the event */
-        register(GenerationalGCPauseEvent.class, this::extractHeapOccupancy);
-        register(G1GCPauseEvent.class, this::extractHeapOccupancy);
-        register(ZGCCycle.class,this::extractHeapOccupancy);
-        register(ShenandoahCycle.class,this::extractHeapOccupancy);
-    }
+    `public HeapOccupancyAfterCollection(HeapOccupancyAfterCollectionAggregation results) {`
+        `super(results);`
+        `/* Pair specific event with the methods that will harvest data from the event */`
+        `register(GenerationalGCPauseEvent.class, this::extractHeapOccupancy);`
+        `register(G1GCPauseEvent.class, this::extractHeapOccupancy);`
+        `register(ZGCCycle.class,this::extractHeapOccupancy);`
+        `register(ShenandoahCycle.class,this::extractHeapOccupancy);`
+    `}`
 
-    /* Extract the event type, time stamp and heap occupancy at the end of the collection cycle */
-    private void extractHeapOccupancy(GenerationalGCPauseEvent event) {
-        aggregation().addDataPoint(event.getGarbageCollectionType(), event.getDateTimeStamp(), event.getHeap().getOccupancyAfterCollection());
-    }
+    `/* Extract the event type, time stamp and heap occupancy at the end of the collection cycle */`
+    `private void extractHeapOccupancy(GenerationalGCPauseEvent event) {`
+        `aggregation().addDataPoint(event.getGarbageCollectionType(), event.getDateTimeStamp(), event.getHeap().getOccupancyAfterCollection());`
+    `}`
 
-    private void extractHeapOccupancy(G1GCPauseEvent event) {
-        aggregation().addDataPoint(event.getGarbageCollectionType(), event.getDateTimeStamp(), event.getHeap().getOccupancyAfterCollection());
+    `private void extractHeapOccupancy(G1GCPauseEvent event) {`
+        `aggregation().addDataPoint(event.getGarbageCollectionType(), event.getDateTimeStamp(), event.getHeap().getOccupancyAfterCollection());`
 
-    }
+    `}`
 
-    private void extractHeapOccupancy(ZGCCycle event) {
-        aggregation().addDataPoint(event.getGarbageCollectionType(), event.getDateTimeStamp(), event.getLive().getReclaimEnd());
-    }
-}
+    `private void extractHeapOccupancy(ZGCCycle event) {`
+        `aggregation().addDataPoint(event.getGarbageCollectionType(), event.getDateTimeStamp(), event.getLive().getReclaimEnd());`
+    `}`
+`}`
 
 
-/* Annotation to tie implementation with interface. Allows for multiple implementations for each aggregation. */
-@Collates(HeapOccupancyAfterCollection.class)
-public class HeapOccupancyAfterCollectionSummary implements HeapOccupancyAfterCollectionAggregation {
+`/* Annotation to tie implementation with interface. Allows for multiple implementations for each aggregation. */`
+`@Collates(HeapOccupancyAfterCollection.class)`
+`public class HeapOccupancyAfterCollectionSummary implements HeapOccupancyAfterCollectionAggregation {`
 
-    private HashMap<GarbageCollectionTypes,CensumXYDataSet> aggregations = new HashMap();
+    `private HashMap<GarbageCollectionTypes,CensumXYDataSet> aggregations = new HashMap();`
 
-    public void addDataPoint(GarbageCollectionTypes gcType, DateTimeStamp timeStamp, long heapOccupancy) {
-        CensumXYDataSet dataSet = aggregations.get(gcType);
-        if ( dataSet == null) {
-            dataSet = new CensumXYDataSet();
-            aggregations.put(gcType,dataSet);
-        }
-        dataSet.add(timeStamp.getTimeStamp(),heapOccupancy);
-    }
+    `public void addDataPoint(GarbageCollectionTypes gcType, DateTimeStamp timeStamp, long heapOccupancy) {`
+        `CensumXYDataSet dataSet = aggregations.get(gcType);`
+        `if ( dataSet == null) {`
+            `dataSet = new CensumXYDataSet();`
+            `aggregations.put(gcType,dataSet);`
+        `}`
+        `dataSet.add(timeStamp.getTimeStamp(),heapOccupancy);`
+    `}`
 
-    public HashMap<GarbageCollectionTypes,CensumXYDataSet> get() {
-        return aggregations;
-    }
+    `public HashMap<GarbageCollectionTypes,CensumXYDataSet> get() {`
+        `return aggregations;`
+    `}`
 
-    @Override
-    public boolean hasWarning() {
-        return false;
-    }
+    `@Override`
+    `public boolean hasWarning() {`
+        `return false;`
+    `}`
 
-    @Override
-    public boolean isEmpty() {
-        return aggregations.isEmpty();
-    }
-}`
+    `@Override`
+    `public boolean isEmpty() {`
+        `return aggregations.isEmpty();`
+    `}`
+`}`
 
 ## Using modules
 If the Aggregator/Aggregation is packaged into a Module and exposed as a service provider, the API will pick the implementations and automatically register them. The following is a sample module-info.java implementation.
