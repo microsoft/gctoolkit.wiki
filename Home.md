@@ -6,33 +6,33 @@ The toolkit is partitioned into 3 different modules, API, Parser, and Vertx. The
 
 ## Aggregator/Aggregation
 
-`/* Register the aggregator to capture events produced by the G1, Generational and Z collectors */`
-`@Aggregates({EventSource.G1GC,EventSource.GENERATIONAL,EventSource.ZGC})`
-`public class HeapOccupancyAfterCollection extends Aggregator<HeapOccupancyAfterCollectionAggregation> {`
+`/* Register the aggregator to capture events produced by the G1, Generational and Z collectors */
+@Aggregates({EventSource.G1GC,EventSource.GENERATIONAL,EventSource.ZGC})
+public class HeapOccupancyAfterCollection extends Aggregator<HeapOccupancyAfterCollectionAggregation> {
 
-    `public HeapOccupancyAfterCollection(HeapOccupancyAfterCollectionAggregation results) {`
-        `super(results);`
-        `/* Pair specific event with the methods that will harvest data from the event */`
-        `register(GenerationalGCPauseEvent.class, this::extractHeapOccupancy);`
-        `register(G1GCPauseEvent.class, this::extractHeapOccupancy);`
-        `register(ZGCCycle.class,this::extractHeapOccupancy);`
-        `register(ShenandoahCycle.class,this::extractHeapOccupancy);`
-    `}`
+    public HeapOccupancyAfterCollection(HeapOccupancyAfterCollectionAggregation results) {
+        super(results);
+        /* Pair specific event with the methods that will harvest data from the event */
+        register(GenerationalGCPauseEvent.class, this::extractHeapOccupancy);
+        register(G1GCPauseEvent.class, this::extractHeapOccupancy);
+        register(ZGCCycle.class,this::extractHeapOccupancy);
+        register(ShenandoahCycle.class,this::extractHeapOccupancy);
+    }
 
-    `/* Extract the event type, time stamp and heap occupancy at the end of the collection cycle */`
-    `private void extractHeapOccupancy(GenerationalGCPauseEvent event) {`
-        `aggregation().addDataPoint(event.getGarbageCollectionType(), event.getDateTimeStamp(), event.getHeap().getOccupancyAfterCollection());`
-    `}`
+    /* Extract the event type, time stamp and heap occupancy at the end of the collection cycle */
+    private void extractHeapOccupancy(GenerationalGCPauseEvent event) {
+        aggregation().addDataPoint(event.getGarbageCollectionType(), event.getDateTimeStamp(), event.getHeap().getOccupancyAfterCollection());
+    }
 
-    `private void extractHeapOccupancy(G1GCPauseEvent event) {`
-        `aggregation().addDataPoint(event.getGarbageCollectionType(), event.getDateTimeStamp(), event.getHeap().getOccupancyAfterCollection());`
+    private void extractHeapOccupancy(G1GCPauseEvent event) {
+        aggregation().addDataPoint(event.getGarbageCollectionType(), event.getDateTimeStamp(), event.getHeap().getOccupancyAfterCollection());
 
-    `}`
+    }
 
-    `private void extractHeapOccupancy(ZGCCycle event) {`
-        `aggregation().addDataPoint(event.getGarbageCollectionType(), event.getDateTimeStamp(), event.getLive().getReclaimEnd());`
-    `}`
-`}`
+    private void extractHeapOccupancy(ZGCCycle event) {
+        aggregation().addDataPoint(event.getGarbageCollectionType(), event.getDateTimeStamp(), event.getLive().getReclaimEnd());
+    }
+}`
 
 
 `/* Annotation to tie implementation with interface. Allows for multiple implementations for each aggregation. */`
