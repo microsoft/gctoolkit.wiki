@@ -13,6 +13,10 @@ Below is a sample Aggregator/Aggregation pair that yields a view of total heap o
 public class HeapOccupancyAfterCollection extends Aggregator<HeapOccupancyAfterCollectionAggregation> {
 
     public HeapOccupancyAfterCollection(HeapOccupancyAfterCollectionAggregation results) {
+@Aggregates({EventSource.G1GC,EventSource.GENERATIONAL,EventSource.ZGC})  
+public class HeapOccupancyAfterCollection extends Aggregator<HeapOccupancyAfterCollectionAggregation> {
+
+    public HeapOccupancyAfterCollection(HeapOccupancyAfterCollectionAggregation results) {
         super(results);
         /* Pair specific event with the methods that will harvest data from the event */
         register(GenerationalGCPauseEvent.class, this::extractHeapOccupancy);
