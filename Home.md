@@ -8,12 +8,7 @@ The toolkit is partitioned into 3 different modules, API, Parser, and Vertx. The
 
 Below is a sample Aggregator/Aggregation pair that yields a view of total heap occupancy as a time series. The first step is to use an annotation to indicate which event sources the Aggregator is intended for. The constructor contains registrations for the individual events of interest.
 
-`
-\@Aggregates({EventSource.G1GC,EventSource.GENERATIONAL,EventSource.ZGC})  
-public class HeapOccupancyAfterCollection extends Aggregator<HeapOccupancyAfterCollectionAggregation> {
-
-    public HeapOccupancyAfterCollection(HeapOccupancyAfterCollectionAggregation results) {
-@Aggregates({EventSource.G1GC,EventSource.GENERATIONAL,EventSource.ZGC})  
+` @ Aggregates( { EventSource.G1GC, EventSource.GENERATIONAL,EventSource.ZGC } )  
 public class HeapOccupancyAfterCollection extends Aggregator<HeapOccupancyAfterCollectionAggregation> {
 
     public HeapOccupancyAfterCollection(HeapOccupancyAfterCollectionAggregation results) {
