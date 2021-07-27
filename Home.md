@@ -2,12 +2,14 @@
 
 GCToolKit is an API to support the generation of events that represent the data in garbage collection logs. Garbage collection logs contain a journal of all garbage collection events. The tool kit can manage GC logs from JDK 1.4.2 to JDK 17 for the serial, parallel, CMS, iCMS, G1, and Z GC collectors.
 
-The toolkit is partitioned into 3 different modules, API, Parser, and Vertx. The API provides access to functionality of the toolkit. Parser is responsible for turning raw log lines into JVMEvent objects. The objects are then broadcasted on a message bus. The current implementation of this bus is based on Vert.x. It is the responsibility of the client to provide the implementations for Aggregator/Aggregation pairs. An Aggregation is intended to collect data to provide a unique view on it. An Aggregator listens on the bus and captures the events of interest for the Aggregation. Below is a sample Aggregator/Aggregation pair that yields a view of total heap occupancy as a time series.
+The toolkit is partitioned into 3 different modules, API, Parser, and Vertx. The API provides access to functionality of the toolkit. Parser is responsible for turning raw log lines into JVMEvent objects. The objects are then broadcasted on a message bus. The current implementation of this bus is based on Vert.x. It is the responsibility of the client to provide the implementations for Aggregator/Aggregation pairs. An Aggregation is intended to collect data to provide a unique view on it. An Aggregator listens on the bus and captures the events of interest for the Aggregation.
 
 ## Aggregator/Aggregation
 
-`/* Register the aggregator to capture events produced by the G1, Generational and Z collectors */
-@Aggregates({EventSource.G1GC,EventSource.GENERATIONAL,EventSource.ZGC})
+Below is a sample Aggregator/Aggregation pair that yields a view of total heap occupancy as a time series. The first step is to use an annotation to indicate which event sources the Aggregator is intended for. The constructor contains registrations for the individual events of interest.
+
+
+`@Aggregates({EventSource.G1GC,EventSource.GENERATIONAL,EventSource.ZGC})
 public class HeapOccupancyAfterCollection extends Aggregator<HeapOccupancyAfterCollectionAggregation> {
 
     public HeapOccupancyAfterCollection(HeapOccupancyAfterCollectionAggregation results) {
